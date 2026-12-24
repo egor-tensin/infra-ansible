@@ -1,0 +1,38 @@
+- name: Get host processor
+  ansible.builtin.setup:
+    gather_subset:
+      - processor
+      - distribution
+
+- name: Fail unless Arch Linux
+  when: |
+    ansible_facts['distribution'] != 'Archlinux'
+  ansible.builtin.fail:
+    msg: Only works on Arch Linux
+
+- name: Validate GPU vendor
+  when: |
+    vulkan_gpu_vendor not in ['amd', 'intel', 'nvidia']
+  ansible.builtin.fail:
+    msg: |
+      Unknown GPU vendor: {{ vulkan_gpu_vendor }}
+
+- name: Install Vulkan packages
+  vars:
+    vulkan_common_packages:
+      - vulkan-devel
+      - vulkan-icd-loader
+      - vulkan-tools
+    vulkan_gpu_packages:
+      amd:
+        - vulkan-radeon
+      intel:
+        - vulkan-intel
+      nvidia:
+        - nvidia-utils
+  become: true
+  ansible.builtin.package:
+    name: |
+      {{ vulkan_common_packages + vulkan_gpu_packages[vulkan_gpu_vendor] }}
+    state: present
+  notify: vulkan_setup

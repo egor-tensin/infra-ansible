@@ -1,0 +1,4 @@
+- name: Reboot
+  listen: vulkan_setup
+  become: true
+  ansible.builtin.reboot:
