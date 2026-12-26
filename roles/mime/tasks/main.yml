@@ -10,12 +10,10 @@
     # the beginning, no idea why.
     mime_all_types: >-
       {{
-        (
-          mime_app_file.content
-          | default('')
-          | regex_search('MimeType=.*$')
-          | regex_replace('MimeType=', '')
-        ).split(';')
+        mime_app_file.content
+        | regex_search('MimeType=.*$')
+        | regex_replace('MimeType=', '', mandatory_count=1)
+        | split(';')
         | reject('equalto', '')
       }}
     mime_types_this: >-

@@ -35,9 +35,9 @@ def read_file(action, path, task_vars, default=False):
             return default
     read_result = action._execute_module(
         module_name="ansible.builtin.slurp",
-        module_args=dict(src=path),
+        module_args=dict(src=path, armor=True),
         task_vars=task_vars,
     )
     if read_result.get("failed"):
         raise AnsibleActionFail(f"Couldn't read file {path}", result=read_result)
-    return base64.b64decode(to_text(read_result["content"])).decode("utf-8")
+    return base64.standard_b64decode(to_text(read_result["content"])).decode("utf-8")
