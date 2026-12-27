@@ -1,7 +1,16 @@
 - name: Set up project
   vars:
     project_url: '{{ project.url | default(project) }}'
-    project_name: "{{ project.name | default(project_url | urlsplit('path') | basename | regex_replace('\\.git$', '')) }}"
+    project_name: >-
+      {{
+        project.name
+        | default(
+          project_url
+          | urlsplit('path')
+          | basename
+          | regex_replace('\\.git$', '', mandatory_count=1)
+        )
+      }}
     project_dir: '{{ my_workspace_dir }}/{{ project_name }}'
     makefile: '{{ project_dir }}/Makefile'
     compose_file: '{{ project_dir }}/docker-compose.yml'
