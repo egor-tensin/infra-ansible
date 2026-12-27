@@ -11,7 +11,7 @@
     mime_all_types: >-
       {{
         mime_app_file.content
-        | regex_search('MimeType=.*$')
+        | regex_search('MimeType=.*$', multiline=True)
         | regex_replace('MimeType=', '', mandatory_count=1)
         | split(';')
         | reject('equalto', '')
