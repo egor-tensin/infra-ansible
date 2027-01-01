@@ -35,7 +35,9 @@ def read_file(action, path, task_vars, default=False):
             return default
     read_result = action._execute_module(
         module_name="ansible.builtin.slurp",
-        module_args=dict(src=path, armor=True),
+        module_args=dict(src=path),
+        # ^^^ TODO: Add the explicit armor=True there once whatever version it
+        # was introduced in becomes common enough.
         task_vars=task_vars,
     )
     if read_result.get("failed"):
